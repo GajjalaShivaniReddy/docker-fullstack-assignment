@@ -3,35 +3,27 @@
 Author: Gajjala Shivani Reddy
 Email: shivanireddy0410@gmail.com
 
-GitHub Repository (Target URL):
+GitHub Repository (LIVE & PUSHED):
   https://github.com/GajjalaShivaniReddy/docker-fullstack-assignment
+  Branch: main
 
-Docker Hub Images (Target URLs):
+Docker Hub Images (Target URLs — pending Docker Desktop install & login):
   Backend:  https://hub.docker.com/r/<your-dockerhub-username>/docker-shivani-backend
   Frontend: https://hub.docker.com/r/<your-dockerhub-username>/docker-shivani-frontend
 
-NOTE:
-On the machine where this project was generated, Docker Desktop was not installed
-and no GitHub / Docker Hub credentials were signed in. Therefore, the local Git
-repository is initialized and committed, and both the frontend and backend were
-executed and verified end-to-end locally.
+STATUS:
+- [DONE] Full-stack Express frontend + Flask backend built and tested end-to-end locally
+- [DONE] Dockerfiles, docker-compose.yaml, .dockerignore, and .gitignore created
+- [DONE] Local Git repository initialized and pushed to GitHub
+- [DONE] Word documentation (with live app, terminal & GitHub screenshots) and zip created
+- [PENDING] Install Docker Desktop, run docker compose up --build -d, and push images to Docker Hub:
 
-Before final portal upload, run the following on a machine with Docker Desktop
-and your GitHub/Docker Hub accounts signed in:
-
-1. Push to GitHub:
-   Create an empty repo named 'docker-fullstack-assignment' on GitHub, then run:
-     git remote add origin https://github.com/GajjalaShivaniReddy/docker-fullstack-assignment.git
-     git push -u origin main
-
-2. Build & Push to Docker Hub:
      docker login
      docker build -t <your-dockerhub-username>/docker-shivani-backend:latest ./backend
      docker build -t <your-dockerhub-username>/docker-shivani-frontend:latest ./frontend
      docker push <your-dockerhub-username>/docker-shivani-backend:latest
      docker push <your-dockerhub-username>/docker-shivani-frontend:latest
 
-3. Run full stack with Docker Compose:
      $env:DOCKERHUB_USERNAME = "<your-dockerhub-username>"
      docker compose up --build -d
      docker compose ps
