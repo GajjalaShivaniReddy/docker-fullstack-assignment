@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Docker Full-Stack To-Do App | Shivani</title>
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <div class="page">
+    <header class="hero">
+      <div>
+        <span class="eyebrow">Tutedude DevOps &bull; Docker Assignment</span>
+        <h1>To-Do Item Submission Portal</h1>
+        <p class="subtitle">Node.js / Express Frontend connected to a Flask Backend API over a shared Docker Compose bridge network.</p>
+      </div>
+      <div id="statusBadge" class="status-badge status-checking">
+        <span class="dot"></span>
+        <span id="statusText">Checking backend...</span>
+      </div>
+    </header>
+
+    <main class="grid">
+      <section class="card">
+        <div class="card-header">
+          <h2>Submit To-Do Item</h2>
+          <button type="button" id="autoFillBtn" class="btn-secondary">Auto-Generate IDs</button>
+        </div>
+        <form id="todoForm">
+          <div class="row-2">
+            <div class="form-group">
+              <label for="submittedBy">Your Name</label>
+              <input type="text" id="submittedBy" name="submittedBy" placeholder="e.g. Shivani Reddy" required />
+            </div>
+            <div class="form-group">
+              <label for="email">Email Address</label>
+              <input type="email" id="email" name="email" placeholder="e.g. shivani@example.com" required />
+            </div>
+          </div>
+
+          <div class="row-3">
+            <div class="form-group">
+              <label for="itemId">Item ID</label>
+              <input type="text" id="itemId" name="itemId" placeholder="ITEM-101" required />
+            </div>
+            <div class="form-group">
+              <label for="itemUuid">Item UUID</label>
+              <input type="text" id="itemUuid" name="itemUuid" placeholder="xxxxxxxx-xxxx-4xxx-..." required />
+            </div>
+            <div class="form-group">
+              <label for="itemHash">Item Hash</label>
+              <input type="text" id="itemHash" name="itemHash" placeholder="16-char hash" required />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="itemName">Item Name</label>
+            <input type="text" id="itemName" name="itemName" placeholder="e.g. Containerize Full-Stack App" required />
+          </div>
+
+          <div class="form-group">
+            <label for="itemDescription">Item Description</label>
+            <textarea id="itemDescription" name="itemDescription" placeholder="Describe the To-Do item to send to the Flask backend..." required></textarea>
+          </div>
+
+          <button type="submit" id="submitBtn" class="btn-primary">Send to Flask Backend</button>
+        </form>
+
+        <div id="responseBox" class="response-box hidden"></div>
+      </section>
+
+      <section class="card">
+        <div class="card-header">
+          <h2>Stored Submissions</h2>
+          <span id="countPill" class="count-pill">0 items</span>
+        </div>
+        <div id="submissionsList" class="submissions-list">
+          <p class="empty-state">No submissions loaded yet.</p>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <span>Frontend: <code>Express.js (:3000)</code> &rarr; Backend: <code>Flask (:5000)</code> &rarr; Network: <code>app-network (bridge)</code></span>
+      <span>Author: <strong>Gajjala Shivani Reddy</strong></span>
+    </footer>
+  </div>
+
+  <script>
+    const statusBadge = document.getElementById("statusBadge");
+    const statusText = document.getElementById("statusText");
+    const todoForm = document.getElementById("todoForm");
+    const submitBtn = document.getElementById("submitBtn");
+    const responseBox = document.getElementById("responseBox");
+    const submissionsList = document.getElementById("submissionsList");
+    const countPill = document.getElementById("countPill");
+    const autoFillBtn = document.getElementById("autoFillBtn");
+
+    function randomHex(len) {
+      const chars = "0123456789abcdef";
+      let out = "";
+      for (let i = 0; i < len; i++) {
+        out += chars[Math.floor(Math.random() * chars.length)];
+      }
+      return out;
+    }
+
+    function generateIds() {
+      const num = Math.floor(100 + Math.random() * 900);
+      document.getElementById("itemId").value = `ITEM-${num}`;
+      const uuid = (crypto.randomUUID && crypto.randomUUID()) ||
+        `${randomHex(8)}-${randomHex(4)}-4${randomHex(3)}-a${randomHex(3)}-${randomHex(12)}`;
+      document.getElementById("itemUuid").value = uuid;
+      document.getElementById("itemHash").value = randomHex(16);
+    }
+
+    autoFillBtn.addEventListener("click", generateIds);
+
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    async function checkHealth() {
+      try {
+        const res = await fetch("/health");
+        const data = await res.json();
+        if (data.backend && data.backend.status === "healthy") {
+          statusBadge.className = "status-badge status-ok";
+          statusText.textContent = "Flask Backend Connected";
+        } else {
+          statusBadge.className = "status-badge status-err";
+          statusText.textContent = "Backend Unreachable";
+        }
+      } catch {
+        statusBadge.className = "status-badge status-err";
+        statusText.textContent = "Connection Error";
+      }
+    }
+
+    async function loadSubmissions() {
+      try {
+        const res = await fetch("/api/submissions");
+        const data = await res.json();
+        const items = data.submissions || [];
+        countPill.textContent = `${items.length} ${items.length === 1 ? "item" : "items"}`;
+        if (items.length === 0) {
+          submissionsList.innerHTML = `<p class="empty-state">No submissions yet. Submit the form to test the Express &rarr; Flask pipeline.</p>`;
+          return;
+        }
+        submissionsList.innerHTML = items.map(item => `
+          <article class="submission-item">
+            <div class="sub-top">
+              <strong>${escapeHtml(item.itemName)}</strong>
+              <span class="sub-id">${escapeHtml(item.itemId)}</span>
+            </div>
+            <p class="sub-desc">${escapeHtml(item.itemDescription)}</p>
+            <div class="sub-meta">
+              <span><strong>By:</strong> ${escapeHtml(item.submittedBy)}${item.email ? " (" + escapeHtml(item.email) + ")" : ""}</span>
+              <span><strong>Hash:</strong> <code>${escapeHtml(item.itemHash)}</code></span>
+            </div>
+            <div class="sub-meta">
+              <span><strong>UUID:</strong> <code>${escapeHtml(item.itemUuid)}</code></span>
+            </div>
+          </article>
+        `).join("");
+      } catch {
+        submissionsList.innerHTML = `<p class="empty-state">Unable to load submissions from backend.</p>`;
+      }
+    }
+
+    todoForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      submitBtn.disabled = true;
+      submitBtn.textContent = "Sending...";
+      responseBox.classList.add("hidden");
+
+      const payload = {
+        submittedBy: document.getElementById("submittedBy").value.trim(),
+        email: document.getElementById("email").value.trim(),
+        itemId: document.getElementById("itemId").value.trim(),
+        itemUuid: document.getElementById("itemUuid").value.trim(),
+        itemHash: document.getElementById("itemHash").value.trim(),
+        itemName: document.getElementById("itemName").value.trim(),
+        itemDescription: document.getElementById("itemDescription").value.trim(),
+      };
+
+      try {
+        const res = await fetch("/api/submit", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+        const data = await res.json();
+        responseBox.classList.remove("hidden");
+        if (res.ok) {
+          responseBox.className = "response-box response-ok";
+          responseBox.innerHTML = `
+            <div class="resp-title">&#10004; Submission Saved (HTTP ${res.status})</div>
+            <p>${escapeHtml(data.message)}</p>
+            <pre>${escapeHtml(JSON.stringify(data.data, null, 2))}</pre>
+          `;
+          await loadSubmissions();
+          checkHealth();
+        } else {
+          responseBox.className = "response-box response-err";
+          responseBox.innerHTML = `<div class="resp-title">&#10006; Error (HTTP ${res.status})</div><p>${escapeHtml(data.error || "Submission failed.")}</p>`;
+        }
+      } catch (err) {
+        responseBox.className = "response-box response-err";
+        responseBox.classList.remove("hidden");
+        responseBox.innerHTML = `<div class="resp-title">&#10006; Network Error</div><p>${escapeHtml(err.message)}</p>`;
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = "Send to Flask Backend";
+      }
+    });
+
+    checkHealth();
+    loadSubmissions();
+  </script>
+</body>
+</html>

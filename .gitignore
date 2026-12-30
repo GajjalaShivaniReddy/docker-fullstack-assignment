@@ -1,0 +1,34 @@
+# Node.js dependencies
+node_modules/
+frontend/node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Python artifacts and virtual environments
+__pycache__/
+*.py[cod]
+*$py.class
+venv/
+.venv/
+env/
+backend/venv/
+
+# Environment variables and secrets
+.env
+.env.local
+.env.*.local
+
+# IDE and editor folders
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Runtime data and logs
+backend/data/*.json
+*.log
+
+# OS files
+.DS_Store
+Thumbs.db

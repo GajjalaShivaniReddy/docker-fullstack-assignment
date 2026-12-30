@@ -1,0 +1,15 @@
+{
+  "name": "docker-shivani-frontend",
+  "version": "1.0.0",
+  "description": "Node.js and Express frontend for the Tutedude Docker DevOps assignment",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.21.2"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}
