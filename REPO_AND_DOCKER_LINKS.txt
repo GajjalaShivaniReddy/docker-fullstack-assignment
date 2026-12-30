@@ -7,23 +7,24 @@ GitHub Repository (LIVE & PUSHED):
   https://github.com/GajjalaShivaniReddy/docker-fullstack-assignment
   Branch: main
 
-Docker Hub Images (Target URLs — pending Docker Desktop install & login):
-  Backend:  https://hub.docker.com/r/<your-dockerhub-username>/docker-shivani-backend
-  Frontend: https://hub.docker.com/r/<your-dockerhub-username>/docker-shivani-frontend
+Docker Hub Images (LIVE & PUSHED):
+  Backend:  https://hub.docker.com/r/shiva0410/docker-shivani-backend
+            Image:  shiva0410/docker-shivani-backend:latest
+            Digest: sha256:09e8c19f7b501487927ef9f7ea7302c0ff642ec3629ec25f81c53eefdc0b38ff
 
-STATUS:
-- [DONE] Full-stack Express frontend + Flask backend built and tested end-to-end locally
-- [DONE] Dockerfiles, docker-compose.yaml, .dockerignore, and .gitignore created
-- [DONE] Local Git repository initialized and pushed to GitHub
-- [DONE] Word documentation (with live app, terminal & GitHub screenshots) and zip created
-- [PENDING] Install Docker Desktop, run docker compose up --build -d, and push images to Docker Hub:
+  Frontend: https://hub.docker.com/r/shiva0410/docker-shivani-frontend
+            Image:  shiva0410/docker-shivani-frontend:latest
+            Digest: sha256:24ac1b22f6fac69155ec0029dda51b1ddd734da1d65a6e16d253c6dfee205282
 
-     docker login
-     docker build -t <your-dockerhub-username>/docker-shivani-backend:latest ./backend
-     docker build -t <your-dockerhub-username>/docker-shivani-frontend:latest ./frontend
-     docker push <your-dockerhub-username>/docker-shivani-backend:latest
-     docker push <your-dockerhub-username>/docker-shivani-frontend:latest
+Reference Repository:
+  https://github.com/Toto3107/flaskp
 
-     $env:DOCKERHUB_USERNAME = "<your-dockerhub-username>"
-     docker compose up --build -d
-     docker compose ps
+STATUS: ALL TASKS COMPLETED & VERIFIED
+- [DONE] Node.js / Express frontend created (To-Do Item form + backend proxy)
+- [DONE] Flask backend created (/health, /submit, /submittodoitem, /process, /submissions)
+- [DONE] Dockerfiles, .dockerignore, docker-compose.yaml (bridge network + volume + healthcheck)
+- [DONE] .gitignore verified (node_modules and runtime JSON excluded)
+- [DONE] Both images built with Docker 29.10.2 and tested via Docker Compose v5.8.1
+- [DONE] Both images pushed to Docker Hub (shiva0410)
+- [DONE] Complete project pushed to GitHub (GajjalaShivaniReddy/docker-fullstack-assignment)
+- [DONE] Documentation Word file with real screenshots and final Docker_Shivani.zip ready

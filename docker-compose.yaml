@@ -3,7 +3,7 @@ services:
     build:
       context: ./backend
       dockerfile: Dockerfile
-    image: ${DOCKERHUB_USERNAME:-gajjalashivanireddy}/docker-shivani-backend:latest
+    image: ${DOCKERHUB_USERNAME:-shiva0410}/docker-shivani-backend:latest
     container_name: flask-backend
     ports:
       - "5000:5000"
@@ -26,7 +26,7 @@ services:
     build:
       context: ./frontend
       dockerfile: Dockerfile
-    image: ${DOCKERHUB_USERNAME:-gajjalashivanireddy}/docker-shivani-frontend:latest
+    image: ${DOCKERHUB_USERNAME:-shiva0410}/docker-shivani-frontend:latest
     container_name: express-frontend
     ports:
       - "3000:3000"
